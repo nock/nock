@@ -58,10 +58,10 @@ it into your editor][integrate prettier].
 
 [integrate prettier]: https://prettier.io/docs/en/editors.html
 
-If you don't want to integrate with your editor, you can run `npm run format:fix`
+If you don't want to integrate with your editor, you can run `pnpm run format:fix`
 instead.
 
-Semantic issues are checked with ESLint via `npm run lint`.
+Semantic issues are checked with ESLint via `pnpm run lint`.
 
 ## Commit Message conventions
 
@@ -86,10 +86,10 @@ Don't stress this; if necessary the maintainers can fix commit message(s) of a p
 
 ## Generate README TOC
 
-Make sure to update the README's table of contents whenever you update the README using the following npm script.
+Make sure to update the README's table of contents whenever you update the README using the following pnpm script.
 
 ```
-$ npm run toc
+$ pnpm run toc
 ```
 
 ## Running tests
@@ -97,7 +97,7 @@ $ npm run toc
 All of the tests work offline. None of them should hit the network.
 
 ```
-$ npm test
+$ pnpm test
 ```
 
 ### Running only a single test
@@ -115,7 +115,7 @@ Then when that test file is run, only that test will trigger.
 If you only want to run a single test file, specify the file name into the test runner:
 
 ```sh
-$ npx mocha tests/example_file.js
+$ pnpx mocha tests/example_file.js
 ```
 
 ## Release Process

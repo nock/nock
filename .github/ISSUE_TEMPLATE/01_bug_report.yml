@@ -30,7 +30,7 @@ body:
       description: |
         Please share the version of nock you are using.
 
-        You can find out using `npm ls nock`
+        You can find out using `pnpm ls nock`
     validations:
       required: true
   - type: input

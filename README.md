@@ -107,7 +107,7 @@ Nock works by overriding Node's `http.request` function. Also, it overrides `htt
 ## Install
 
 ```sh
-$ npm install --save-dev nock
+$ pnpm add --save-dev nock
 ```
 
 ### Node version support
