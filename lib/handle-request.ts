@@ -4,7 +4,7 @@ import * as common from './common.ts'
 import { playbackInterceptor } from './playback_interceptor.ts'
 import { interceptorsFor, isOn, isEnabledForNetConnect } from './intercept.ts'
 
-async function handleRequest(request: Request) {
+async function handleRequest(request: Request): Promise<Response | void> {
   const url = new URL(request.url)
   const interceptors = interceptorsFor(url)
 

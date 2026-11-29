@@ -19,6 +19,7 @@
   "engines": {
     "node": ">=22.20.0"
   },
+  "packageManager": "pnpm@12.18.0",
   "main": "./dist/index.js",
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -68,7 +69,7 @@
     "test": "c8 --reporter=lcov --reporter=text mocha --recursive tests",
     "test:coverage": "open coverage/lcov-report/index.html",
     "test:leak": "node --expose-gc scripts/test-leak.js",
-    "test:build": "npm run build && node scripts/test-build.js"
+    "test:build": "pnpm run build && node scripts/test-build.js"
   },
   "license": "MIT",
   "files": [
