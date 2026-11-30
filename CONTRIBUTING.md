@@ -13,7 +13,6 @@ Please note that this project is released with a [Contributor Code of Conduct](.
   - [Submit a Beta / Next release](#submit-a-beta--next-release)
 - [Formatting & linting](#formatting--linting)
 - [Commit Message conventions](#commit-message-conventions)
-- [Generate README TOC](#generate-readme-toc)
 - [Running tests](#running-tests)
   - [Running only a single test](#running-only-a-single-test)
 - [Release Process](#release-process)
@@ -83,14 +82,6 @@ Other helpful conventions are
 - Code style changes with `style: standard`
 
 Don't stress this; if necessary the maintainers can fix commit message(s) of a pull request using the `squash & merge` button.
-
-## Generate README TOC
-
-Make sure to update the README's table of contents whenever you update the README using the following pnpm script.
-
-```
-$ pnpm run toc
-```
 
 ## Running tests
 
