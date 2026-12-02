@@ -48,7 +48,6 @@
     "globals": "^16.1.0",
     "got": "^11.8.6",
     "mocha": "^11.7.2",
-    "npm-run-all": "^4.1.5",
     "prettier": "3.6.2",
     "rimraf": "^3.0.0",
     "semantic-release": "^25.0.3",
@@ -61,7 +60,7 @@
   "scripts": {
     "format:fix": "prettier --write '**/*.{js,json,md,ts,yml,yaml}'",
     "format": "prettier --check '**/*.{js,json,md,ts,yml,yaml}'",
-    "lint": "run-p lint:js lint:ts",
+    "lint": "pnpm run lint:js && pnpm run lint:ts",
     "lint:js": "eslint --cache --cache-location './.cache/eslint' '**/*.{js,ts}'",
     "lint:fix": "eslint --cache --cache-location './.cache/eslint' --fix '**/*.{js,ts}'",
     "lint:ts": "tsc --noEmit",
