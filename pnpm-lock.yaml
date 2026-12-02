@@ -237,7 +237,7 @@ importers:
         specifier: ^8.58.2
         version: 8.65.0(eslint@9.39.5(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       undici:
-        specifier: ^7.9.0
+        specifier: ^7.29.1
         version: 7.29.1
 
 packages:
