@@ -56,7 +56,7 @@
     "sinon-chai": "^3.7.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.2",
-    "undici": "^7.9.0"
+    "undici": "^7.30.3"
   },
   "scripts": {
     "format:fix": "prettier --write '**/*.{js,json,md,ts,yml,yaml}'",
