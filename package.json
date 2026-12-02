@@ -50,7 +50,7 @@
     "mocha": "^11.7.2",
     "prettier": "3.6.2",
     "rimraf": "^3.0.0",
-    "semantic-release": "^25.0.3",
+    "semantic-release": "^26.0.1",
     "sinon": "^17.0.1",
     "sinon-chai": "^3.7.0",
     "typescript": "^6.0.3",
