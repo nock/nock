@@ -136,8 +136,8 @@ describe('`define()`', () => {
     })
 
     expect(statusCode).to.equal(200)
-    expect(body).toBeInstanceOf(Buffer)
-    expect(body.toString()).to.equal(exampleResponseBody)
+    expect(body).toBeInstanceOf(Uint8Array)
+    expect(Buffer.from(body).toString()).to.equal(exampleResponseBody)
   })
 
   // TODO: There seems to be a bug here. When testing via `got` with

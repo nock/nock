@@ -1,3 +1,4 @@
+import { PassThrough } from 'node:stream'
 import { expect } from 'vitest'
 import FormData from 'form-data'
 import nock from '../../index.ts'
@@ -182,7 +183,10 @@ describe('`matchBody()`', () => {
       )
       .reply(200)
 
-    const { statusCode } = await got.post('http://example.test', { body: form })
+    const { statusCode } = await got.post('http://example.test', {
+      body: form.pipe(new PassThrough()),
+      headers: form.getHeaders(),
+    })
 
     expect(statusCode).to.equal(200)
     scope.done()
