@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import nock from '../index.ts'
 
@@ -54,7 +54,7 @@ describe('When `AbortSignal` is used', () => {
       'message',
       'This operation was aborted',
     )
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
   })
 
   it('sets the reason correctly for an aborted request', async () => {
@@ -73,7 +73,7 @@ describe('When `AbortSignal` is used', () => {
     expect(error).to.have.property('name', 'AbortError')
     expect(error).to.have.property('code', 'ABORT_ERR')
     expect(error.cause).to.eql(cause)
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
   })
 
   // TODO: For some reason we or interceptors throw first the error from the response and then the error from the request.

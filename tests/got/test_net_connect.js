@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import assertRejects from 'assert-rejects'
 import net from 'node:net'
 import sinon from 'sinon'
@@ -27,7 +27,7 @@ describe('`disableNetConnect()`', () => {
         code: 'ENETUNREACH',
         message: 'Nock: Disallowed net connect for "example.test:80/"',
       })
-      expect(err.stack).to.be.a('string')
+      expect(typeof err.stack).to.equal('string')
       return true
     })
   })
@@ -45,7 +45,7 @@ describe('`enableNetConnect()`', () => {
     nock.enableNetConnect('localhost')
 
     await got(origin)
-    expect(onResponse).to.have.been.calledOnce()
+    expect(onResponse.calledOnce).to.equal(true)
   })
 
   it('disallows request for other domains, via string', async () => {
@@ -68,7 +68,7 @@ describe('`enableNetConnect()`', () => {
     nock.enableNetConnect(/ocalhos/)
 
     await got(origin)
-    expect(onResponse).to.have.been.calledOnce()
+    expect(onResponse.calledOnce).to.equal(true)
   })
 
   it('disallows request for other domains, via regexp', async () => {
@@ -91,7 +91,7 @@ describe('`enableNetConnect()`', () => {
     nock.enableNetConnect(host => host.includes('ocalhos'))
 
     await got(origin)
-    expect(onResponse).to.have.been.calledOnce()
+    expect(onResponse.calledOnce).to.equal(true)
   })
 
   it('disallows request for other domains, via function', async () => {
@@ -109,7 +109,7 @@ describe('`enableNetConnect()`', () => {
 
     await got('https://example.test/').catch(() => undefined) // ignore rejection, expected
 
-    expect(matcher).to.have.been.calledOnceWithExactly('example.test:443')
+    expect(matcher.calledOnceWithExactly('example.test:443')).to.equal(true)
   })
 
   it('passes a non-http socket through when the server writes first', async () => {
@@ -150,7 +150,7 @@ describe('`enableNetConnect()`', () => {
       })
 
       expect(messages).to.deep.equal(['PING', 'PONG'])
-      expect(serverDataListener).to.have.been.calledOnceWithExactly('hello')
+      expect(serverDataListener.calledOnceWithExactly('hello')).to.equal(true)
     } finally {
       await new Promise((resolve, reject) => {
         server.close(err => {

@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import https from 'node:https'
 import { Readable } from 'node:stream'

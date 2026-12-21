@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import undici from 'undici'
 import nock from '../index.ts'
 import { startHttpServer } from './servers/index.js'
@@ -44,8 +44,8 @@ describe('Undici', () => {
       body: 'test',
     })
 
-    expect(response.statusCode).to.be.eq(200)
-    expect(requestBody).to.be.eq('test')
+    expect(response.statusCode).to.equal(200)
+    expect(requestBody).to.equal('test')
   })
 
   it('POST using fetch', async () => {
@@ -61,8 +61,8 @@ describe('Undici', () => {
       body: 'test',
     })
 
-    expect(response.status).to.be.eq(200)
-    expect(requestBody).to.be.eq('test')
+    expect(response.status).to.equal(200)
+    expect(requestBody).to.equal('test')
   })
 
   it('GET using fetch', async () => {
@@ -71,7 +71,7 @@ describe('Undici', () => {
       method: 'GET',
     })
 
-    expect(response.status).to.be.eq(200)
+    expect(response.status).to.equal(200)
   })
 
   it('forward request if no mock', async () => {

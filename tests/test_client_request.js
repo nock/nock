@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import sinon from 'sinon'
 import nock from '../index.ts'
@@ -20,13 +20,13 @@ describe('Direct use of `ClientRequest`', () => {
     req.on('response', function (res) {
       expect(res.statusCode).to.equal(202)
       res.on('end', function () {
-        expect(dataSpy).to.have.been.calledOnce()
+        expect(dataSpy.calledOnce).to.equal(true)
         scope.done()
         done()
       })
       res.on('data', function (data) {
         dataSpy()
-        expect(data).to.be.instanceof(Buffer)
+        expect(data).toBeInstanceOf(Buffer)
         expect(data.toString()).to.equal('HEHE!')
       })
     })
@@ -51,13 +51,13 @@ describe('Direct use of `ClientRequest`', () => {
     req.on('response', function (res) {
       expect(res.statusCode).to.equal(201)
       res.on('end', function () {
-        expect(dataSpy).to.have.been.calledOnce()
+        expect(dataSpy.calledOnce).to.equal(true)
         scope.done()
         done()
       })
       res.on('data', function (data) {
         dataSpy()
-        expect(data).to.be.instanceof(Buffer)
+        expect(data).toBeInstanceOf(Buffer)
         expect(data.toString()).to.equal('DOOONE!')
       })
     })

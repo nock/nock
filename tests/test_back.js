@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import http from 'node:http'
 import fs from 'node:fs'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import path from 'node:path'
 import rimraf from 'rimraf'
 import sinon from 'sinon'
@@ -27,13 +27,13 @@ function testNock(done) {
       res => {
         expect(res.statusCode).to.equal(200)
         res.once('end', () => {
-          expect(onData).to.have.been.called()
+          expect(onData.called).to.equal(true)
           scope.done()
           done()
         })
         res.on('data', data => {
           onData()
-          expect(data).to.be.an.instanceOf(Buffer)
+          expect(data).toBeInstanceOf(Buffer)
           expect(data.toString()).to.equal('Hello World!')
         })
       },
@@ -66,7 +66,7 @@ const requestListener = (request, response) => {
 // comment.
 function nockBackWithFixtureLocalhost(mochaDone) {
   nockBack('goodRequestLocalhost.json', function (nockDone) {
-    expect(this.scopes).to.be.empty()
+    expect(this.scopes).toHaveLength(0)
 
     startHttpServer(requestListener).then(server => {
       const request = http.request(
@@ -106,8 +106,8 @@ describe('Nock Back', () => {
 
   it('should return a promise when neither options nor nockbackFn are specified', done => {
     nockBack('test-promise-fixture.json').then(({ nockDone, context }) => {
-      expect(nockDone).to.be.a('function')
-      expect(context).to.be.an('object')
+      expect(typeof nockDone).to.equal('function')
+      expect(typeof context).to.equal('object')
       done()
     })
   })
@@ -121,8 +121,8 @@ describe('Nock Back', () => {
   it('should return a promise when nockbackFn is not specified', done => {
     nockBack('test-promise-fixture.json', { test: 'options' }).then(
       ({ nockDone, context }) => {
-        expect(nockDone).to.be.a('function')
-        expect(context).to.be.an('object')
+        expect(typeof nockDone).to.equal('function')
+        expect(typeof context).to.equal('object')
         done()
       },
     )
@@ -153,7 +153,7 @@ describe('Nock Back', () => {
       expect(interceptor[0].uri).to.equal('/')
       expect(interceptor[0].basePath).to.equal('http://www.example.test:80')
       expect(interceptor[0].path).to.equal('/')
-      expect(interceptor[0].queries).to.be.null()
+      expect(interceptor[0].queries).to.equal(null)
       expect(interceptor[0].counter).to.equal(1)
       expect(interceptor[0]).to.have.property('body')
       expect(interceptor[0].statusCode).to.equal(200)
@@ -221,7 +221,7 @@ describe('Nock Back', () => {
       const fixture = 'someDryrunFixture.json'
       const fixtureLoc = `${nockBack.fixtures}/${fixture}`
 
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       nockBack(fixture, () => {
         startHttpServer(requestListener).then(server => {
@@ -237,8 +237,8 @@ describe('Nock Back', () => {
               response.on('data', onData)
 
               response.on('end', () => {
-                expect(onData).to.have.been.called()
-                expect(fs.existsSync(fixtureLoc)).to.be.false()
+                expect(onData.called).to.equal(true)
+                expect(fs.existsSync(fixtureLoc)).to.equal(false)
                 done()
               })
             },
@@ -263,12 +263,12 @@ describe('Nock Back', () => {
       nockBack.setMode('record')
     })
 
-    after(() => {
+    afterAll(() => {
       rimraf.sync(path.resolve(import.meta.dirname, 'fixtures', 'temp_*.json'))
     })
 
     it('should record when configured correctly', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       nockBack(fixture, nockDone => {
         startHttpServer(requestListener).then(server => {
@@ -282,7 +282,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               done()
             },
           )
@@ -335,7 +335,7 @@ describe('Nock Back', () => {
     // Adding this test because there was an issue when not calling
     // nock.activate() after calling nock.restore().
     it('can record twice', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       nockBack(fixture, function (nockDone) {
         startHttpServer(requestListener).then(server => {
@@ -349,7 +349,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               done()
             },
           )
@@ -386,7 +386,7 @@ describe('Nock Back', () => {
     })
 
     it('should filter after recording', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       // You would do some filtering here, but for this test we'll just return
       // an empty array.
@@ -404,8 +404,8 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
-              expect(this.scopes).to.be.empty()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
+              expect(this.scopes).toHaveLength(0)
               done()
             },
           )
@@ -416,7 +416,7 @@ describe('Nock Back', () => {
     })
 
     it('should format after recording', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       const afterRecord = () => 'string-response'
 
@@ -432,7 +432,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               expect(fs.readFileSync(fixtureLoc, 'utf8')).to.equal(
                 'string-response',
               )
@@ -467,7 +467,7 @@ describe('Nock Back', () => {
                   )
 
                   expect(fixtureContent).to.have.length(1)
-                  expect(fixtureContent[0].reqheaders).to.be.ok()
+                  expect(fixtureContent[0].reqheaders).toBeTruthy()
 
                   done()
                 })
@@ -501,12 +501,12 @@ describe('Nock Back', () => {
       )
     })
 
-    after(() => {
+    afterAll(() => {
       rimraf.sync(path.resolve(import.meta.dirname, 'fixtures', 'temp_*.json'))
     })
 
     it('should record when configured correctly', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       nockBack(fixture, nockDone => {
         startHttpServer(requestListener).then(server => {
@@ -520,7 +520,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               done()
             },
           )
@@ -573,7 +573,7 @@ describe('Nock Back', () => {
     // Adding this test because there was an issue when not calling
     // nock.activate() after calling nock.restore().
     it('can record twice', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       nockBack(fixture, function (nockDone) {
         startHttpServer(requestListener).then(server => {
@@ -587,7 +587,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               done()
             },
           )
@@ -612,7 +612,7 @@ describe('Nock Back', () => {
               expect(response.statusCode).to.equal(217)
               expect(
                 fs.existsSync(`${fixturePath}/temp_wrong_uri.json`),
-              ).to.be.true()
+              ).to.equal(true)
               done()
             },
           )
@@ -642,7 +642,7 @@ describe('Nock Back', () => {
     })
 
     it('should filter after recording', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       // You would do some filtering here, but for this test we'll just return
       // an empty array.
@@ -660,8 +660,8 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
-              expect(this.scopes).to.be.empty()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
+              expect(this.scopes).toHaveLength(0)
               done()
             },
           )
@@ -672,7 +672,7 @@ describe('Nock Back', () => {
     })
 
     it('should format after recording', done => {
-      expect(fs.existsSync(fixtureLoc)).to.be.false()
+      expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
       const afterRecord = () => 'string-response'
 
@@ -688,7 +688,7 @@ describe('Nock Back', () => {
               nockDone()
 
               expect(response.statusCode).to.equal(217)
-              expect(fs.existsSync(fixtureLoc)).to.be.true()
+              expect(fs.existsSync(fixtureLoc)).to.equal(true)
               expect(fs.readFileSync(fixtureLoc, 'utf8')).to.equal(
                 'string-response',
               )
@@ -723,7 +723,7 @@ describe('Nock Back', () => {
                   )
 
                   expect(fixtureContent).to.have.length(1)
-                  expect(fixtureContent[0].reqheaders).to.be.ok()
+                  expect(fixtureContent[0].reqheaders).toBeTruthy()
 
                   done()
                 })

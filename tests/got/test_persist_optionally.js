@@ -3,7 +3,7 @@
 
 import http from 'node:http'
 import path from 'node:path'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 
@@ -16,13 +16,13 @@ describe('`optionally()`', () => {
   it('optional mocks do not appear in `pendingMocks()`', () => {
     nock('http://example.test').get('/nonexistent').optionally().reply(200)
 
-    expect(nock.pendingMocks()).to.be.empty()
+    expect(nock.pendingMocks()).toHaveLength(0)
   })
 
   it('when called with `true`, makes the mock optional', () => {
     nock('http://example.test').get('/nonexistent').optionally(true).reply(200)
 
-    expect(nock.pendingMocks()).to.be.empty()
+    expect(nock.pendingMocks()).toHaveLength(0)
   })
 
   it('when called with `false`, the mock is still required', () => {
@@ -45,7 +45,7 @@ describe('`optionally()`', () => {
 
     http.get({ host: 'example.test', path: '/abc' }, res => {
       expect(res.statusCode).to.equal(200)
-      expect(nock.pendingMocks()).to.be.empty()
+      expect(nock.pendingMocks()).toHaveLength(0)
       done()
     })
   })
@@ -56,7 +56,7 @@ describe('`optionally()`', () => {
       .optionally()
       .reply(200)
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
   })
 
   describe('in conjunction with `persist()`', () => {
@@ -67,16 +67,16 @@ describe('`optionally()`', () => {
         .reply(200)
         .persist()
 
-      expect(nock.pendingMocks()).to.be.empty()
+      expect(nock.pendingMocks()).toHaveLength(0)
 
       const response1 = await got('http://example.test/')
       expect(response1.statusCode).to.equal(200)
 
-      expect(nock.pendingMocks()).to.be.empty()
+      expect(nock.pendingMocks()).toHaveLength(0)
 
       const response2 = await got('http://example.test/')
       expect(response2.statusCode).to.equal(200)
-      expect(nock.pendingMocks()).to.be.empty()
+      expect(nock.pendingMocks()).toHaveLength(0)
 
       scope.done()
     })
@@ -101,7 +101,7 @@ describe('`optionally()`', () => {
       'GET http://example.test:80/optional',
     ])
     http.get({ host: 'example.test', path: '/optional' }, () => {
-      expect(nock.activeMocks()).to.be.empty()
+      expect(nock.activeMocks()).toHaveLength(0)
       done()
     })
   })
@@ -133,15 +133,15 @@ describe('`persist()`', () => {
       .get('/')
       .reply(200, 'Persisting all the way')
 
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
 
     await got('http://example.test/')
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
 
     await got('http://example.test/')
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
   })
 
   it('persisted mocks appear in `pendingMocks()`', async () => {
@@ -187,19 +187,19 @@ describe('`persist()`', () => {
       .get('/')
       .reply(200, 'Persisting all the way')
 
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
 
     await got('http://example.test/')
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
     expect(nock.activeMocks()).to.deep.equal(['GET http://example.test:80/'])
 
     scope.persist(false)
 
     await got('http://example.test/')
 
-    expect(nock.activeMocks()).to.be.empty()
-    expect(scope.isDone()).to.be.true()
+    expect(nock.activeMocks()).toHaveLength(0)
+    expect(scope.isDone()).to.equal(true)
 
     const { statusCode, body } = await got('http://example.test/', {
       responseType: 'json',

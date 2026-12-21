@@ -9,7 +9,7 @@
 // 100% test coverage, so when utility code falls out of test, we know it's time
 // to remove it.
 
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 
 import * as common from '../lib/common.ts'
@@ -33,7 +33,7 @@ describe('Body Match', () => {
       const matchCbSpy = sinon.spy()
 
       matchBody(new Request('http://example.test'), matchCbSpy, exampleBody)
-      expect(matchCbSpy).to.have.been.calledOnceWithExactly(exampleBody)
+      expect(matchCbSpy.calledOnceWithExactly(exampleBody)).to.equal(true)
     })
 
     it('should not throw, when headers come node-fetch style as array', () => {
@@ -498,8 +498,8 @@ it('testing timers are deleted correctly', done => {
   common.removeAllTimers()
 
   setImmediate(() => {
-    expect(timeoutSpy).to.not.have.been.called()
-    expect(immediateSpy).to.not.have.been.called()
+    expect(timeoutSpy.called).to.equal(false)
+    expect(immediateSpy.called).to.equal(false)
     done()
   })
 })

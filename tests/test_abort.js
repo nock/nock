@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import sinon from 'sinon'
 import nock from '../index.ts'
@@ -21,10 +21,10 @@ describe('`ClientRequest.abort()`', () => {
     req.write('foo')
 
     setTimeout(() => {
-      expect(emitSpy).to.have.been.calledTwice()
-      expect(emitSpy.firstCall).to.have.been.calledWith('close')
-      expect(emitSpy.secondCall).to.have.been.calledWith('abort')
-      expect(scope.isDone()).to.be.false()
+      expect(emitSpy.calledTwice).to.equal(true)
+      expect(emitSpy.firstCall.calledWith('close')).to.equal(true)
+      expect(emitSpy.secondCall.calledWith('abort')).to.equal(true)
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })
@@ -38,10 +38,10 @@ describe('`ClientRequest.abort()`', () => {
     req.end()
 
     setTimeout(() => {
-      expect(emitSpy).to.have.been.calledTwice()
-      expect(emitSpy.firstCall).to.have.been.calledWith('close')
-      expect(emitSpy.secondCall).to.have.been.calledWith('abort')
-      expect(scope.isDone()).to.be.false()
+      expect(emitSpy.calledTwice).to.equal(true)
+      expect(emitSpy.firstCall.calledWith('close')).to.equal(true)
+      expect(emitSpy.secondCall.calledWith('abort')).to.equal(true)
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })
@@ -55,10 +55,10 @@ describe('`ClientRequest.abort()`', () => {
     req.flushHeaders()
 
     setTimeout(() => {
-      expect(emitSpy).to.have.been.calledTwice()
-      expect(emitSpy.firstCall).to.have.been.calledWith('close')
-      expect(emitSpy.secondCall).to.have.been.calledWith('abort')
-      expect(scope.isDone()).to.be.false()
+      expect(emitSpy.calledTwice).to.equal(true)
+      expect(emitSpy.firstCall.calledWith('close')).to.equal(true)
+      expect(emitSpy.secondCall.calledWith('abort')).to.equal(true)
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })
@@ -72,10 +72,10 @@ describe('`ClientRequest.abort()`', () => {
     req.abort()
 
     setTimeout(() => {
-      expect(emitSpy).to.have.been.calledTwice()
-      expect(emitSpy.firstCall).to.have.been.calledWith('close')
-      expect(emitSpy.secondCall).to.have.been.calledWith('abort')
-      expect(scope.isDone()).to.be.false()
+      expect(emitSpy.calledTwice).to.equal(true)
+      expect(emitSpy.firstCall.calledWith('close')).to.equal(true)
+      expect(emitSpy.secondCall.calledWith('abort')).to.equal(true)
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })
@@ -98,7 +98,7 @@ describe('`ClientRequest.abort()`', () => {
     setTimeout(() => {
       const events = emitSpy.args.map(i => i[0])
       expect(events).to.deep.equal(['socket', 'abort', 'error', 'close'])
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })
@@ -121,7 +121,7 @@ describe('`ClientRequest.abort()`', () => {
       const events = emitSpy.args.map(i => i[0])
       // important: `abort` and `error` events only fire once and the `close` event still fires at the end
       expect(events).to.deep.equal(['socket', 'abort', 'error', 'close'])
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
       done()
     }, 10)
   })

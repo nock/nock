@@ -11,7 +11,7 @@
 import http from 'node:http'
 import https from 'node:https'
 import { URL } from 'node:url'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import nock from '../../index.ts'
 import FormData from 'form-data'
@@ -34,7 +34,7 @@ describe('Request Overrider', () => {
         },
         res => {
           res.resume()
-          expect(res).to.be.an.instanceof(http.IncomingMessage)
+          expect(res).toBeInstanceOf(http.IncomingMessage)
           scope.done()
           done()
         },
@@ -69,7 +69,7 @@ describe('Request Overrider', () => {
         port: 80,
       },
       res => {
-        expect(reqWriteCallback).to.have.been.calledOnce()
+        expect(reqWriteCallback.calledOnce).to.equal(true)
         expect(res.statusCode).to.equal(200)
         res.on('end', () => {
           scope.done()
@@ -103,7 +103,7 @@ describe('Request Overrider', () => {
         port: 80,
       },
       res => {
-        expect(reqWriteCallback).to.have.been.calledOnce()
+        expect(reqWriteCallback.calledOnce).to.equal(true)
         expect(res.statusCode).to.equal(200)
         res.on('end', () => {
           scope.done()
@@ -135,7 +135,7 @@ describe('Request Overrider', () => {
       res => {
         expect(res.statusCode).to.equal(200)
         res.on('end', () => {
-          expect(reqWriteCallback).to.not.have.been.called()
+          expect(reqWriteCallback.called).to.equal(false)
           scope.done()
           done()
         })
@@ -165,7 +165,7 @@ describe('Request Overrider', () => {
         port: 80,
       },
       res => {
-        expect(reqEndCallback).to.have.been.calledOnce()
+        expect(reqEndCallback.calledOnce).to.equal(true)
         expect(res.statusCode).to.equal(200)
         res.on('end', () => {
           scope.done()
@@ -194,7 +194,7 @@ describe('Request Overrider', () => {
         port: 80,
       },
       res => {
-        expect(reqEndCallback).to.have.been.calledOnce()
+        expect(reqEndCallback.calledOnce).to.equal(true)
         expect(res.statusCode).to.equal(200)
         res.on('end', () => {
           scope.done()
@@ -221,7 +221,7 @@ describe('Request Overrider', () => {
         path: '/',
       },
       res => {
-        expect(reqEndCallback).to.have.been.calledOnce()
+        expect(reqEndCallback.calledOnce).to.equal(true)
         res.on('end', () => {
           scope.done()
           done()
@@ -268,7 +268,7 @@ describe('Request Overrider', () => {
         path: '/',
       },
       res => {
-        expect(reqEndCallback).to.have.been.calledOnce()
+        expect(reqEndCallback.calledOnce).to.equal(true)
         res.on('end', () => {
           scope.done()
           done()
@@ -336,7 +336,7 @@ describe('Request Overrider', () => {
         expect(res.statusCode).to.equal(200)
 
         res.on('end', () => {
-          expect(onFinish).to.have.been.calledOnce()
+          expect(onFinish.calledOnce).to.equal(true)
           scope.done()
           done()
         })
@@ -363,7 +363,7 @@ describe('Request Overrider', () => {
 
     // `writableEnded` was added in v12.9.0 to rename `finished` which was deprecated in v13.4.0. it's just an alias,
     // but it only denotes that `end` was called on the request not that the socket has finished flushing (hence the rename).
-    expect(req.finished).to.be.false()
+    expect(req.finished).to.equal(false)
     const hasWriteable = 'writableEnded' in req // to support v10
     expect(req.writableEnded).to.equal(hasWriteable ? false : undefined)
 
@@ -372,7 +372,7 @@ describe('Request Overrider', () => {
     expect(req.writableFinished).to.equal(hasWriteable ? false : undefined)
 
     req.on('finish', () => {
-      expect(req.finished).to.be.true()
+      expect(req.finished).to.equal(true)
       expect(req.writableEnded).to.equal(hasWriteable ? true : undefined)
       expect(req.writableFinished).to.equal(hasWriteable ? true : undefined)
 
@@ -406,11 +406,11 @@ describe('Request Overrider', () => {
 
       res.on('data', () => {
         onData()
-        expect(didTimeout).to.have.been.calledOnce()
+        expect(didTimeout.calledOnce).to.equal(true)
       })
 
       res.on('end', () => {
-        expect(onData).to.have.been.calledOnce()
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })
@@ -431,12 +431,12 @@ describe('Request Overrider', () => {
 
       res.on('data', data => {
         onData()
-        expect(data).to.be.an.instanceof(Buffer)
+        expect(data).toBeInstanceOf(Buffer)
         expect(data.toString()).to.equal('Hello World!')
       })
 
       res.on('end', () => {
-        expect(onData).to.have.been.calledOnce()
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })
@@ -515,7 +515,7 @@ describe('Request Overrider', () => {
       // https://github.com/nock/nock/pull/769
       // https://github.com/nock/nock/pull/779
       expect(this).to.equal(req)
-      expect(socket).to.be.an.instanceof(Object)
+      expect(socket).toBeInstanceOf(Object)
       done()
     })
   })
@@ -557,8 +557,8 @@ describe('Request Overrider', () => {
       res.setEncoding('utf8')
       res.on('data', data => {
         expect(data).to.equal('hey')
-        expect(onConnect).to.have.been.calledOnce()
-        expect(onSecureConnect).to.have.been.calledOnce()
+        expect(onConnect.calledOnce).to.equal(true)
+        expect(onSecureConnect.calledOnce).to.equal(true)
         done()
       })
     })
@@ -572,7 +572,7 @@ describe('Request Overrider', () => {
     req.once('socket', socket => {
       socket.once('connect', () => {
         const address = socket.address()
-        expect(address.port).to.be.a('number')
+        expect(typeof address.port).to.equal('number')
         expect(address.family).to.equal('IPv4')
         expect(address.address).to.equal('127.0.0.1')
         done()
@@ -587,7 +587,7 @@ describe('Request Overrider', () => {
     req.once('socket', socket => {
       socket.once('connect', () => {
         const address = socket.address()
-        expect(address.port).to.be.a('number')
+        expect(typeof address.port).to.equal('number')
         expect(address.family).to.equal('IPv6')
         expect(address.address).to.equal('::1')
         done()
@@ -610,7 +610,8 @@ describe('Request Overrider', () => {
 
     const req = http.get('http://example.test')
     req.once('socket', socket => {
-      expect(socket).to.respondTo('ref').and.to.to.respondTo('unref')
+      expect(typeof socket.ref).to.equal('function')
+      expect(typeof socket.unref).to.equal('function')
       expect(socket.ref()).to.equal(socket)
       expect(socket.unref()).to.equal(socket)
       done()
@@ -640,7 +641,7 @@ describe('Request Overrider', () => {
       socket.destroy().destroy().destroy()
 
       setTimeout(() => {
-        expect(closeSpy).to.have.been.calledOnce()
+        expect(closeSpy.calledOnce).to.equal(true)
         done()
       }, 10)
     })
@@ -654,7 +655,7 @@ describe('Request Overrider', () => {
     req.once('error', () => {})
     req.once('socket', socket => {
       req.abort()
-      expect(socket.destroyed).to.be.true()
+      expect(socket.destroyed).to.equal(true)
       done()
     })
   })
@@ -713,7 +714,7 @@ describe('Request Overrider', () => {
       },
       res => {
         res.on('end', () => {
-          expect(res.complete).to.be.true()
+          expect(res.complete).to.equal(true)
           scope.done()
           done()
         })
@@ -762,7 +763,7 @@ describe('Request Overrider', () => {
       // https://nodejs.org/api/http.html#http_class_http_clientrequest
       res.on('data', onData)
       res.on('end', () => {
-        expect(onData).not.to.have.been.called()
+        expect(onData.called).to.equal(false)
         scope.done()
         done()
       })
@@ -789,8 +790,8 @@ describe('Request Overrider', () => {
     })
 
     const req = http.get(origin)
-    expect(overriddenGet).to.have.been.calledOnce()
-    expect(overriddenRequest).not.to.have.been.called()
+    expect(overriddenGet.calledOnce).to.equal(true)
+    expect(overriddenRequest.called).to.equal(false)
 
     req.abort()
   })
@@ -810,8 +811,8 @@ describe('Request Overrider', () => {
       path: '/',
       port: 1234,
     })
-    expect(overriddenRequest).to.have.been.calledOnce()
-    expect(overriddenGet).not.to.have.been.called()
+    expect(overriddenRequest.calledOnce).to.equal(true)
+    expect(overriddenGet.called).to.equal(false)
 
     req.abort()
   })

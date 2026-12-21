@@ -1,7 +1,7 @@
 // Tests for `.replyWithError()`.
 
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../index.ts'
 
 describe('`replyWithError()`', () => {
@@ -18,9 +18,8 @@ describe('`replyWithError()`', () => {
     })
 
     req.on('error', e => {
-      expect(e)
-        .to.be.an.instanceof(Error)
-        .and.include({ message: 'Service not found' })
+      expect(e).toBeInstanceOf(Error)
+      expect(e).to.include({ message: 'Service not found' })
       scope.done()
       done()
     })
@@ -45,7 +44,7 @@ describe('`replyWithError()`', () => {
     })
 
     req.on('error', e => {
-      expect(e).to.be.an.instanceof(Error)
+      expect(e).toBeInstanceOf(Error)
       expect(e).to.have.property('message', 'Connection refused')
       expect(e).to.have.property('code', 'ECONNREFUSED')
       scope.done()

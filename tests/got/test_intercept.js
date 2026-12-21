@@ -1,6 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import url from 'node:url'
 import nock from '../../index.ts'
@@ -65,11 +65,11 @@ describe('Intercept', () => {
         expect(res.statusCode).to.equal(200)
         res.on('data', data => {
           onData()
-          expect(data).to.be.an.instanceOf(Buffer)
+          expect(data).toBeInstanceOf(Buffer)
           expect(data.toString()).to.equal('OK!')
         })
         res.on('end', () => {
-          expect(onData).to.have.been.calledOnce()
+          expect(onData.calledOnce).to.equal(true)
           scope.done()
           done()
         })
@@ -130,7 +130,7 @@ describe('Intercept', () => {
     })
 
     expect(statusCode).to.equal(201)
-    expect(body).to.be.an.instanceOf(Buffer)
+    expect(body).toBeInstanceOf(Buffer)
     expect(body.toString('utf8')).to.equal('OK!')
     scope.done()
   })
@@ -143,7 +143,7 @@ describe('Intercept', () => {
     })
 
     expect(statusCode).to.equal(200)
-    expect(body).to.be.an.instanceOf(Buffer)
+    expect(body).toBeInstanceOf(Buffer)
     expect(body).to.have.lengthOf(0)
     scope.done()
   })
@@ -165,11 +165,11 @@ describe('Intercept', () => {
         expect(res.statusCode).to.equal(200)
         res.on('data', data => {
           onData()
-          expect(data).to.be.an.instanceOf(Buffer)
+          expect(data).toBeInstanceOf(Buffer)
           expect(data.toString()).to.equal('OK!')
         })
         res.on('end', () => {
-          expect(onData).to.have.been.calledOnce()
+          expect(onData.calledOnce).to.equal(true)
           scope.done()
           done()
         })
@@ -299,7 +299,8 @@ describe('Intercept', () => {
 
     const { body } = await got('http://example.test/', { encoding: 'base64' })
 
-    expect(body).to.be.a('string').and.equal('SGVsbG8gV29ybGQh')
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal('SGVsbG8gV29ybGQh')
 
     scope.done()
   })
@@ -456,8 +457,8 @@ describe('Intercept', () => {
 
     await got('http://example.test/')
 
-    expect(scope1.isDone()).to.be.true()
-    expect(scope2.isDone()).to.be.false()
+    expect(scope1.isDone()).to.equal(true)
+    expect(scope2.isDone()).to.equal(false)
   })
 
   it('two scopes with the same request are consumed', async () => {
@@ -581,12 +582,12 @@ describe('Intercept', () => {
 
       res.on('data', data => {
         onData()
-        expect(data).to.be.an.instanceOf(Buffer)
+        expect(data).toBeInstanceOf(Buffer)
         expect(data.toString()).to.equal(responseBody)
       })
 
       res.on('end', () => {
-        expect(onData).to.have.been.calledOnce()
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })
@@ -604,7 +605,8 @@ describe('Intercept', () => {
       headers: { Accept: 'application/json', 'Content-Length': 21 },
     })
     expect(statusCode).to.equal(201)
-    expect(body).to.be.a('string').and.have.lengthOf(12)
+    expect(typeof body).to.equal('string')
+    expect(body).to.have.lengthOf(12)
     expect(JSON.parse(body)).to.deep.equal({ foo: '61' })
     scope.done()
   })
@@ -622,7 +624,7 @@ describe('Intercept', () => {
     ).catch(err => err.response)
     expect(errorStatus).to.equal(501)
     expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
 
     enabled = true
 
@@ -653,7 +655,7 @@ describe('Intercept', () => {
         expect(data.toString()).to.equal(responseText)
       })
       res.on('end', () => {
-        expect(onData).to.have.been.calledOnce()
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })
@@ -697,17 +699,19 @@ describe('Intercept', () => {
     req.end()
   })
 
-  it('should denote the response client is authorized for HTTPS requests', done => {
+  it('should denote the response client is authorized for HTTPS requests', async () => {
     const scope = nock('https://example.test').get('/what').reply()
 
-    https.get('https://example.test/what', res => {
-      expect(res).to.have.nested.property('socket.authorized').that.is.false()
-
-      res.on('end', () => {
-        scope.done()
-        done()
+    await new Promise((resolve, reject) => {
+      const req = https.get('https://example.test/what', res => {
+        expect(res.socket.authorized).to.equal(false)
+        res.on('end', () => {
+          scope.done()
+          resolve()
+        })
+        res.resume()
       })
-      res.resume()
+      req.on('error', reject)
     })
   })
 
@@ -976,7 +980,7 @@ describe('Intercept', () => {
           expect(data.toString()).to.equal('this is data')
         })
         res.on('end', () => {
-          expect(onData).to.have.been.calledOnce()
+          expect(onData.calledOnce).to.equal(true)
           scope1.done()
           done()
         })
@@ -984,24 +988,21 @@ describe('Intercept', () => {
       .flushHeaders()
   })
 
-  it('wildcard param URL should not throw error', done => {
+  it('wildcard param URL should not throw error', () => {
     expect(() => nock('http://example.test').get('*')).not.to.throw()
-    done()
   })
 
-  it('with filteringScope, URL path without leading slash does not throw error', done => {
+  it('with filteringScope, URL path without leading slash does not throw error', () => {
     expect(() =>
       nock('http://example.test', { filteringScope: () => {} }).get(''),
     ).not.to.throw()
-    done()
   })
 
-  it('no new keys were added to the global namespace', done => {
+  it('no new keys were added to the global namespace', () => {
     const leaks = Object.keys(global).filter(
       key => !acceptableGlobalKeys.has(key),
     )
     expect(leaks).to.deep.equal([])
-    done()
   })
 
   // These tests use `http` directly because `got` never calls `http` with the
@@ -1030,8 +1031,8 @@ describe('Intercept', () => {
       })
       res.on('end', () => {
         // TODO Investigate why this doesn't work.
-        // expect(onData).to.have.been.calledOnceWithExactly(responseText)
-        expect(onData).to.have.been.calledOnce()
+        // expect(onData.calledOnceWithExactly(responseText)).to.equal(true)
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })

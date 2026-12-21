@@ -1,5 +1,5 @@
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import assertRejects from 'assert-rejects'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -18,7 +18,7 @@ describe('`define()`', () => {
           reply: '500',
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     await assertRejects(
       got('http://example.test:12345/'),
@@ -76,7 +76,7 @@ describe('`define()`', () => {
           response: '�',
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     const { statusCode } = await got.post('http://example.test:1451/', { body })
 
@@ -128,7 +128,7 @@ describe('`define()`', () => {
           response: exampleResponseBody,
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     const { statusCode, body } = await got.post('http://example.test/', {
       body: exampleBody,
@@ -136,7 +136,7 @@ describe('`define()`', () => {
     })
 
     expect(statusCode).to.equal(200)
-    expect(body).to.be.an.instanceOf(Buffer)
+    expect(body).toBeInstanceOf(Buffer)
     expect(body.toString()).to.equal(exampleResponseBody)
   })
 
@@ -159,7 +159,7 @@ describe('`define()`', () => {
           response: exampleResponse,
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     const req = http.request(
       {
@@ -212,7 +212,7 @@ describe('`define()`', () => {
           reqheaders,
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     // Make a request which should match the mock that was configured above.
     // This does not hit the network.
@@ -258,7 +258,7 @@ describe('`define()`', () => {
           },
         },
       ]),
-    ).to.be.ok()
+    ).toBeTruthy()
 
     const req = http.request(
       {

@@ -2,7 +2,6 @@ import js from "@eslint/js";
 import globals from "globals";
 import { defineConfig } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
-import mocha from "eslint-plugin-mocha";
 import node from "eslint-plugin-n";
 import tseslint from "typescript-eslint";
 
@@ -44,18 +43,12 @@ export default defineConfig([
     }
   },
   {
-    plugins: { mocha },
-    extends: [mocha.configs.recommended],
     files: ["tests/**/*.{js,ts}"],
-    rules: {
-      "mocha/no-pending-tests": "off",
-      "mocha/no-mocha-arrows": "off",
-      "mocha/no-identical-title": "off",
-      "mocha/no-top-level-hooks": "off",
-      "mocha/no-global-tests": "off",
-      "mocha/max-top-level-suites": "off",
-      "mocha/no-exports": "off",
-      "mocha/consistent-spacing-between-blocks": "off", // prefer prettier formatting
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.vitest,
+      },
     },
   },
   prettier

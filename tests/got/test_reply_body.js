@@ -1,6 +1,6 @@
 // Tests for the body argument passed to `.reply()`.
 
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 
@@ -15,7 +15,8 @@ describe('`reply()` body', () => {
     expect(headers).not.to.have.property('date')
     expect(headers).not.to.have.property('content-length')
     expect(headers).to.include({ 'content-type': 'application/json' })
-    expect(body).to.be.a('string').and.equal(JSON.stringify(responseBody))
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal(JSON.stringify(responseBody))
     scope.done()
   })
 
@@ -29,7 +30,8 @@ describe('`reply()` body', () => {
     expect(headers).not.to.have.property('date')
     expect(headers).not.to.have.property('content-length')
     expect(headers).to.include({ 'content-type': 'application/json' })
-    expect(body).to.be.a('string').and.equal(JSON.stringify(responseBody))
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal(JSON.stringify(responseBody))
     scope.done()
   })
 
@@ -43,7 +45,8 @@ describe('`reply()` body', () => {
 
     expect(statusCode).to.equal(200)
     // `'false'` is json-stringified `false`.
-    expect(body).to.be.a('string').and.equal('false')
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal('false')
     scope.done()
   })
 
@@ -54,7 +57,8 @@ describe('`reply()` body', () => {
 
     expect(statusCode).to.equal(200)
     // `'null'` is json-stringified `null`.
-    expect(body).to.be.a('string').and.equal('null')
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal('null')
     scope.done()
   })
 
@@ -110,7 +114,8 @@ describe('`reply()` body', () => {
     const { statusCode, body } = await got('http://example.test/')
 
     expect(statusCode).to.equal(204)
-    expect(body).to.be.a('string').and.equal('')
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal('')
     scope.done()
   })
 
@@ -127,7 +132,8 @@ describe('`reply()` body', () => {
       form,
     })
 
-    expect(patchBody.number).to.be.a('number').and.equal(1234)
+    expect(typeof patchBody.number).to.equal('number')
+    expect(patchBody.number).to.equal(1234)
     scope.done()
   })
 })
@@ -139,7 +145,8 @@ describe('`reply()` status code', () => {
     const { statusCode, body } = await got('http://example.test/')
 
     expect(statusCode).to.equal(200)
-    expect(body).to.be.a('string').and.equal('')
+    expect(typeof body).to.equal('string')
+    expect(body).to.equal('')
     scope.done()
   })
 
