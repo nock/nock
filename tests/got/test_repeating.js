@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 
@@ -112,9 +112,9 @@ describe('repeating', () => {
 
     // eslint-disable-next-line no-unused-vars
     for (const _ of Array(2)) {
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
       await got('http://example.test/')
     }
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
   })
 })

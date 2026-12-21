@@ -1,5 +1,5 @@
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import nock from '../index.ts'
 
@@ -15,11 +15,11 @@ describe('IPv6', () => {
       const onData = sinon.spy()
       res.on('data', data => {
         onData()
-        expect(data).to.be.an.instanceOf(Buffer)
+        expect(data).toBeInstanceOf(Buffer)
         expect(data.toString()).to.equal(responseBody)
       })
       res.on('end', () => {
-        expect(onData).to.have.been.calledOnce()
+        expect(onData.calledOnce).to.equal(true)
         scope.done()
         done()
       })
@@ -45,11 +45,11 @@ describe('IPv6', () => {
           const onData = sinon.spy()
           res.on('data', data => {
             onData()
-            expect(data).to.be.an.instanceOf(Buffer)
+            expect(data).toBeInstanceOf(Buffer)
             expect(data.toString()).to.equal(responseBody)
           })
           res.on('end', () => {
-            expect(onData).to.have.been.calledOnce()
+            expect(onData.calledOnce).to.equal(true)
             scope.done()
             done()
           })

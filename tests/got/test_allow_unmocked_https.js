@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 
 import got from './got_client.js'

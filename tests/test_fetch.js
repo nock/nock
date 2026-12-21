@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import zlib from 'node:zlib'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../index.ts'
 import assertRejects from 'assert-rejects'
 import { startHttpServer } from './servers/index.js'
@@ -457,7 +457,7 @@ describe('Native Fetch', () => {
         'content-length',
       ])
       // Non-GET/HEAD request body of a 303 redirect must be null.
-      expect(body).to.be.empty()
+      expect(body).toHaveLength(0)
     })
 
     it('should coerces a 303 redirect to a non-HEAD/GET request to a GET request', async () => {
@@ -493,7 +493,7 @@ describe('Native Fetch', () => {
         'content-length',
       ])
       // Non-GET/HEAD request body of a 303 redirect must be null.
-      expect(body).to.be.empty()
+      expect(body).toHaveLength(0)
     })
 
     it('should deletes sensitive request headers for a cross-origin redirect', async () => {
@@ -526,7 +526,7 @@ describe('Native Fetch', () => {
         'cookie',
         'host',
       ])
-      expect(body).to.be.empty()
+      expect(body).toHaveLength(0)
     })
   })
 
@@ -543,7 +543,7 @@ describe('Native Fetch', () => {
 
       nock.restore()
       nock.recorder.clear()
-      expect(nock.recorder.play()).to.be.empty()
+      expect(nock.recorder.play()).toHaveLength(0)
 
       nock.recorder.rec({
         dont_print: true,
@@ -583,7 +583,7 @@ describe('Native Fetch', () => {
 
       nock.restore()
       nock.recorder.clear()
-      expect(nock.recorder.play()).to.be.empty()
+      expect(nock.recorder.play()).toHaveLength(0)
 
       nock.recorder.rec({
         dont_print: true,
@@ -629,7 +629,7 @@ describe('Native Fetch', () => {
         nock.back.setMode('update')
       })
 
-      after(() => {
+      afterAll(() => {
         rimraf.sync(
           path.resolve(import.meta.dirname, 'fixtures', 'temp_*.json'),
         )
@@ -638,7 +638,7 @@ describe('Native Fetch', () => {
 
       // TODO: we don't wait for the response promise in interceptors.
       it('should record fetch POST request', async () => {
-        expect(fs.existsSync(fixtureLoc)).to.be.false()
+        expect(fs.existsSync(fixtureLoc)).to.equal(false)
 
         const { nockDone } = await nock.back(fixture)
         const { origin } = await startHttpServer((request, response) => {

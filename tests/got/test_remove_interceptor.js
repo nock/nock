@@ -1,9 +1,9 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 
 describe('`removeInterceptor()`', () => {
-  context('when invoked with an Interceptor instance', () => {
+  describe('when invoked with an Interceptor instance', () => {
     it('remove interceptor removes given interceptor', async () => {
       const newScope = nock('http://example.test')
         .get('/somepath')
@@ -11,7 +11,7 @@ describe('`removeInterceptor()`', () => {
       const givenInterceptor = nock('http://example.test').get('/somepath')
       givenInterceptor.reply(200, 'hey')
 
-      expect(nock.removeInterceptor(givenInterceptor)).to.be.true()
+      expect(nock.removeInterceptor(givenInterceptor)).to.equal(true)
 
       const { statusCode, body } = await got('http://example.test/somepath')
 
@@ -29,7 +29,7 @@ describe('`removeInterceptor()`', () => {
         'GET http://example.test:80/somepath',
       ])
 
-      expect(nock.removeInterceptor(givenInterceptor)).to.be.true()
+      expect(nock.removeInterceptor(givenInterceptor)).to.equal(true)
 
       expect(scope.pendingMocks()).to.deep.equal([])
     })
@@ -39,7 +39,7 @@ describe('`removeInterceptor()`', () => {
       const scope = givenInterceptor.reply(200, 'hey')
 
       expect(scope.interceptors).to.have.lengthOf(1)
-      expect(nock.removeInterceptor(givenInterceptor)).to.be.true()
+      expect(nock.removeInterceptor(givenInterceptor)).to.equal(true)
       expect(scope.interceptors).to.have.lengthOf(0)
     })
 
@@ -51,7 +51,7 @@ describe('`removeInterceptor()`', () => {
         'GET https://example.test:443/somepath',
       ])
 
-      expect(nock.removeInterceptor(givenInterceptor)).to.be.true()
+      expect(nock.removeInterceptor(givenInterceptor)).to.equal(true)
 
       const newScope = nock('https://example.test')
         .get('/somepath')
@@ -73,7 +73,7 @@ describe('`removeInterceptor()`', () => {
         'GET http://example.test:80//somePath$/',
       ])
 
-      expect(nock.removeInterceptor(givenInterceptor)).to.be.true()
+      expect(nock.removeInterceptor(givenInterceptor)).to.equal(true)
 
       const newScope = nock('http://example.test')
         .get(/somePath$/)
@@ -88,7 +88,7 @@ describe('`removeInterceptor()`', () => {
     })
   })
 
-  context('when invoked with an object', () => {
+  describe('when invoked with an object', () => {
     it('removes a matching interceptor and returns true', async () => {
       nock('http://example.test').get('/somepath').reply(200, 'hey')
 
@@ -97,7 +97,7 @@ describe('`removeInterceptor()`', () => {
           hostname: 'example.test',
           path: '/somepath',
         }),
-      ).to.be.true()
+      ).to.equal(true)
 
       const newScope = nock('http://example.test')
         .get('/somepath')
@@ -117,7 +117,7 @@ describe('`removeInterceptor()`', () => {
           hostname: 'example.org',
           path: '/somepath',
         }),
-      ).to.be.false()
+      ).to.equal(false)
     })
 
     it('can match a request with a proto', () => {
@@ -134,7 +134,7 @@ describe('`removeInterceptor()`', () => {
           hostname: 'example.test',
           path: '/somepath',
         }),
-      ).to.be.true()
+      ).to.equal(true)
 
       expect(scope.pendingMocks()).to.deep.equal([])
     })
@@ -153,7 +153,7 @@ describe('`removeInterceptor()`', () => {
           hostname: 'example.test',
           path: '/somepath',
         }),
-      ).to.be.true()
+      ).to.equal(true)
 
       expect(scope.pendingMocks()).to.deep.equal([])
     })
@@ -168,7 +168,7 @@ describe('`removeInterceptor()`', () => {
         nock.removeInterceptor({
           hostname: 'example.test',
         }),
-      ).to.be.true()
+      ).to.equal(true)
 
       expect(scope.pendingMocks()).to.deep.equal([])
     })
@@ -193,7 +193,7 @@ describe('`removeInterceptor()`', () => {
           hostname: 'example.test',
           path: '/anotherpath',
         }),
-      ).to.be.true()
+      ).to.equal(true)
 
       expect(scope1.pendingMocks()).to.deep.equal([
         'GET http://example.test:80/somepath',

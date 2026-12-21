@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import path from 'node:path'
 import sinon from 'sinon'
@@ -20,8 +20,8 @@ it('emits request and replied events when request has no body', async () => {
   await got('http://example.test')
 
   scope.done()
-  expect(onRequest).to.have.been.calledOnce()
-  expect(onReplied).to.have.been.calledOnce()
+  expect(onRequest.calledOnce).to.equal(true)
+  expect(onReplied.calledOnce).to.equal(true)
 })
 
 it('emits request and request body', async () => {
@@ -37,7 +37,7 @@ it('emits request and request body', async () => {
     expect(new URL(req.url).pathname).to.equal('/please')
     expect(interceptor.interceptionCounter).to.equal(1)
     expect(body).to.deep.equal(data)
-    expect(onReplied).to.not.have.been.called()
+    expect(onReplied.called).to.equal(false)
   })
 
   scope.on('replied', function (req, interceptor) {
@@ -55,8 +55,8 @@ it('emits request and request body', async () => {
   })
 
   scope.done()
-  expect(onRequest).to.have.been.calledOnce()
-  expect(onReplied).to.have.been.calledOnce()
+  expect(onRequest.calledOnce).to.equal(true)
+  expect(onReplied.calledOnce).to.equal(true)
 })
 
 it('emits request and replied events when response body is a stream', async () => {
@@ -77,8 +77,8 @@ it('emits request and replied events when response body is a stream', async () =
   await got('http://example.test')
 
   scope.done()
-  expect(onRequest).to.have.been.calledOnce()
-  expect(onReplied).to.have.been.calledOnce()
+  expect(onRequest.calledOnce).to.equal(true)
+  expect(onReplied.calledOnce).to.equal(true)
 })
 
 describe('no match event', () => {

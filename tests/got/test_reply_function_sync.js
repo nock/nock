@@ -3,7 +3,7 @@
 // body and headers.
 
 import assertRejects from 'assert-rejects'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -17,7 +17,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body).to.be.a('string').and.to.equal('OK!')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('OK!')
       scope.done()
     })
 
@@ -30,9 +31,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body)
-        .to.be.a('string')
-        .and.to.equal(JSON.stringify(exampleResponse))
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal(JSON.stringify(exampleResponse))
       scope.done()
     })
 
@@ -43,7 +43,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body).to.be.a('string').and.to.equal('123')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('123')
       scope.done()
     })
 
@@ -54,7 +55,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body).to.be.a('string').and.to.equal('[123]')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('[123]')
       scope.done()
     })
 
@@ -65,7 +67,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body).to.be.a('string').and.to.equal('false')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('false')
       scope.done()
     })
 
@@ -76,7 +79,8 @@ describe('synchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test')
       expect(statusCode).to.equal(201)
-      expect(body).to.be.a('string').and.to.equal('null')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('null')
       scope.done()
     })
 
@@ -90,14 +94,14 @@ describe('synchronous `reply()` function', () => {
           return ''
         })
 
-      expect(onReply).not.to.have.been.called()
+      expect(onReply.called).to.equal(false)
       await got('http://example.test/')
-      expect(onReply).to.have.been.calledOnce()
+      expect(onReply.calledOnce).to.equal(true)
 
       scope.done()
     })
 
-    context('when the request has a string body', () => {
+    describe('when the request has a string body', () => {
       it('passes through a string', async () => {
         const exampleRequestBody = 'key=val'
         const exampleResponseBody = 'foo'
@@ -121,7 +125,7 @@ describe('synchronous `reply()` function', () => {
     })
 
     describe('the reply function arguments', () => {
-      context('when the request has a non-JSON string', () => {
+      describe('when the request has a non-JSON string', () => {
         it('receives the URL and body', async () => {
           const exampleRequestBody = 'key=val'
           const replyFnCalled = sinon.spy()
@@ -145,12 +149,12 @@ describe('synchronous `reply()` function', () => {
             },
           )
 
-          expect(replyFnCalled).to.have.been.called()
+          expect(replyFnCalled.called).to.equal(true)
           scope.done()
         })
       })
 
-      context('when the request has a JSON string', () => {
+      describe('when the request has a JSON string', () => {
         it('when content-type is json, receives the parsed body', async () => {
           const exampleRequestBody = JSON.stringify({ id: 1, name: 'bob' })
           const replyFnCalled = sinon.spy()
@@ -159,16 +163,16 @@ describe('synchronous `reply()` function', () => {
             .post('/')
             .reply(201, async request => {
               replyFnCalled()
-              expect(await request.json())
-                .to.be.an('object')
-                .and.to.deep.equal(JSON.parse(exampleRequestBody))
+              const requestBody = await request.json()
+              expect(typeof requestBody).to.equal('object')
+              expect(requestBody).to.deep.equal(JSON.parse(exampleRequestBody))
             })
 
           const { statusCode } = await got.post('http://example.test/', {
             headers: { 'Content-Type': 'application/json' },
             body: exampleRequestBody,
           })
-          expect(replyFnCalled).to.have.been.called()
+          expect(replyFnCalled.called).to.equal(true)
           expect(statusCode).to.equal(201)
           scope.done()
         })
@@ -182,9 +186,9 @@ describe('synchronous `reply()` function', () => {
             .post('/')
             .reply(201, async request => {
               replyFnCalled()
-              expect(await request.json())
-                .to.be.an('object')
-                .and.to.to.deep.equal(JSON.parse(exampleRequestBody))
+              const requestBody = await request.json()
+              expect(typeof requestBody).to.equal('object')
+              expect(requestBody).to.deep.equal(JSON.parse(exampleRequestBody))
             })
 
           const { statusCode } = await got.post('http://example.test/', {
@@ -193,7 +197,7 @@ describe('synchronous `reply()` function', () => {
             headers: { 'Content-Type': ['application/json', 'charset=utf8'] },
             body: exampleRequestBody,
           })
-          expect(replyFnCalled).to.have.been.called()
+          expect(replyFnCalled.called).to.equal(true)
           expect(statusCode).to.equal(201)
           scope.done()
         })
@@ -206,15 +210,15 @@ describe('synchronous `reply()` function', () => {
             .post('/')
             .reply(201, async request => {
               replyFnCalled()
-              expect(await request.text())
-                .to.be.a('string')
-                .and.to.equal(exampleRequestBody)
+              const requestText = await request.text()
+              expect(typeof requestText).to.equal('string')
+              expect(requestText).to.equal(exampleRequestBody)
             })
 
           const { statusCode } = await got.post('http://example.test/', {
             body: exampleRequestBody,
           })
-          expect(replyFnCalled).to.have.been.called()
+          expect(replyFnCalled.called).to.equal(true)
           expect(statusCode).to.equal(201)
           scope.done()
         })
@@ -289,7 +293,8 @@ describe('synchronous `reply()` function', () => {
       const { statusCode, body } = await got('http://example.test/')
 
       expect(statusCode).to.equal(202)
-      expect(body).to.be.a('string').and.to.to.equal('123')
+      expect(typeof body).to.equal('string')
+      expect(body).to.equal('123')
       scope.done()
     })
 
@@ -355,7 +360,8 @@ describe('synchronous `reply()` function', () => {
         .reply(() => 'ABC')
 
       await assertRejects(got('http://example.test/abc'), err => {
-        expect(err).to.be.an.instanceOf(Error).and.include({
+        expect(err).toBeInstanceOf(Error)
+        expect(err).to.include({
           message: 'A single function provided to .reply MUST return an array',
         })
         return true
@@ -368,7 +374,8 @@ describe('synchronous `reply()` function', () => {
         .reply(() => [])
 
       await assertRejects(got('http://example.test/abc'), err => {
-        expect(err).to.be.an.instanceOf(Error).and.include({
+        expect(err).toBeInstanceOf(Error)
+        expect(err).to.include({
           message: 'Invalid undefined value for status code',
         })
         return true
@@ -389,7 +396,8 @@ describe('synchronous `reply()` function', () => {
         ])
 
       await assertRejects(got('http://example.test/abc'), err => {
-        expect(err).to.be.an.instanceOf(Error).and.include({
+        expect(err).toBeInstanceOf(Error)
+        expect(err).to.include({
           message:
             'The array returned from the .reply callback contains too many values',
         })

@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import rimraf from 'rimraf'

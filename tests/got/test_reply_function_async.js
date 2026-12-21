@@ -2,7 +2,7 @@
 // callback with the response body or an array containing the status code and
 // optional response body and headers.
 
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import assertRejects from 'assert-rejects'
 import sinon from 'sinon'
 import nock from '../../index.ts'
@@ -19,7 +19,7 @@ describe('asynchronous `reply()` function', () => {
         responseType: 'buffer',
       })
 
-      expect(body).to.be.an.instanceOf(Buffer)
+      expect(body).toBeInstanceOf(Buffer)
       expect(body.toString('utf8')).to.equal('Hello World!')
       scope.done()
     })
@@ -114,7 +114,7 @@ describe('asynchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test/')
 
-      expect(replyFnCalled).to.have.been.calledOnce()
+      expect(replyFnCalled.calledOnce).to.equal(true)
       expect(statusCode).to.equal(201)
       expect(body).to.equal('one')
 

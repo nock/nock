@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import stream from 'node:stream'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -31,10 +31,7 @@ function checkDuration(start, durationMillis) {
   // being one shy of the expected duration. Subtracting 5ms makes it more resilient.
   // https://github.com/nock/nock/issues/2045
   // TODO: find a better way to test delays while ensuring the delays aren't too long.
-  expect(milliseconds).to.be.at.least(
-    durationMillis - 5,
-    'delay minimum not satisfied',
-  )
+  expect(milliseconds).toBeGreaterThanOrEqual(durationMillis - 5)
   // .and.at.most(durationMillis + bufferMillis, 'delay upper bound exceeded')
 }
 

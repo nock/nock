@@ -106,7 +106,7 @@ Then when that test file is run, only that test will trigger.
 If you only want to run a single test file, specify the file name into the test runner:
 
 ```sh
-$ pnpx mocha tests/example_file.js
+$ pnpx vitest run tests/example_file.js
 ```
 
 ## Release Process

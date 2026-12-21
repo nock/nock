@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import { Interceptor } from '../../lib/interceptor.ts'
 import nock from '../../index.ts'
@@ -10,12 +10,12 @@ it('scope exposes interceptors', () => {
     path.join(import.meta.dirname, '..', 'fixtures', 'good_request.json'),
   )
 
-  expect(scopes).to.be.an.instanceOf(Array)
+  expect(scopes).toBeInstanceOf(Array)
   expect(scopes).to.have.lengthOf.at.least(1)
 
   scopes.forEach(scope => {
     scope.interceptors.forEach(interceptor => {
-      expect(interceptor).to.be.an.instanceOf(Interceptor)
+      expect(interceptor).toBeInstanceOf(Interceptor)
       interceptor.delay(100)
     })
   })
@@ -89,11 +89,11 @@ describe('`Scope#isDone()`', () => {
   it('returns false while a mock is pending, and true after it is consumed', async () => {
     const scope = nock('http://example.test').get('/').reply()
 
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
 
     await got('http://example.test/')
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
 
     scope.done()
   })
@@ -154,7 +154,7 @@ describe('filteringRequestBody()', () => {
     })
 
     expect(statusCode).to.equal(200)
-    expect(onFilteringRequestBody).to.have.been.calledOnce()
+    expect(onFilteringRequestBody.calledOnce).to.equal(true)
     scope.done()
   })
 
@@ -197,10 +197,10 @@ describe('filteringRequestBody()', () => {
       const postScope = scope.clone().post('/').reply(200)
 
       await got('http://example.test/')
-      expect(getScope.isDone()).to.be.true()
+      expect(getScope.isDone()).to.equal(true)
 
       await got.post('http://example.test/')
-      expect(postScope.isDone()).to.be.true()
+      expect(postScope.isDone()).to.equal(true)
     })
   })
 })

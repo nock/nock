@@ -1,7 +1,7 @@
 import http from 'node:http'
 import { tmpdir } from 'node:os'
 import nock from '../index.ts'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -14,7 +14,7 @@ const isWindows = os.platform() === 'win32'
 // Skipping Unix socket tests on Windows
 if (!isWindows) {
   describe('Unix socket', () => {
-    before(async () => {
+    beforeAll(async () => {
       server = http.createServer((req, res) => {
         res.end('hello world')
       })
@@ -27,7 +27,7 @@ if (!isWindows) {
       })
     })
 
-    after(async () => {
+    afterAll(async () => {
       await new Promise((resolve, reject) => {
         server.close(err => {
           if (err) reject(err)

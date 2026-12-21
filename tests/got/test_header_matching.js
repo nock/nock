@@ -1,5 +1,5 @@
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -20,7 +20,7 @@ describe('Header matching', () => {
         headers: { 'X-My-Headers': 456 },
       })
 
-      expect(matchHeaderStub).to.have.been.calledOnceWithExactly('456')
+      expect(matchHeaderStub.calledOnceWithExactly('456')).to.equal(true)
       expect(statusCode).to.equal(200)
       expect(body).to.equal('Hello World!')
       scope.done()
@@ -57,7 +57,7 @@ describe('Header matching', () => {
       expect(statusCode).to.equal(501)
       expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
     })
 
     it('should match headers on all Interceptors created from Scope', async () => {
@@ -185,7 +185,7 @@ describe('Header matching', () => {
         headers: { 'X-My-Headers': 456 },
       })
 
-      expect(matchHeaderStub).to.have.been.calledOnceWithExactly('456')
+      expect(matchHeaderStub.calledOnceWithExactly('456')).to.equal(true)
       expect(statusCode).to.equal(200)
       expect(body).to.equal('Hello World!')
       scope.done()
@@ -233,7 +233,7 @@ describe('Header matching', () => {
       expect(statusCode).to.equal(501)
       expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
     })
 
     it('should match basic authentication header', async () => {
@@ -314,7 +314,7 @@ describe('Header matching', () => {
       expect(statusCode).to.equal(501)
       expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
     })
 
     // https://github.com/nock/nock/issues/399
@@ -379,7 +379,7 @@ describe('Header matching', () => {
       expect(statusCode).to.equal(501)
       expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
     })
 
     it('should not fail when specified request header is not missing', async () => {
@@ -520,7 +520,7 @@ describe('Header matching', () => {
       expect(statusCode).to.equal(501)
       expect(body.code).to.equal('ERR_NOCK_NO_MATCH')
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
     })
 
     it('should not prevent match when badheaders are absent but other headers are present', async () => {
@@ -591,7 +591,7 @@ it('header manipulation', done => {
   expect(req.getHeader('X-Custom-Header')).to.equal('My Value')
 
   req.removeHeader('X-Custom-Header')
-  expect(req.getHeader('X-Custom-Header')).to.be.undefined()
+  expect(req.getHeader('X-Custom-Header')).to.equal(undefined)
 
   req.end()
 })

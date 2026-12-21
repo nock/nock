@@ -1,7 +1,7 @@
 // Tests for header objects passed to `.reply()`, including header objects
 // containing lambdas.
 
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import fakeTimers from '@sinonjs/fake-timers'
 import fs from 'node:fs'
@@ -256,7 +256,7 @@ describe('`reply()` headers', () => {
         .reply(200, 'boo!', {
           'X-My-Headers': (req, body) => {
             myHeaderFnCalled()
-            expect(req).to.be.an.instanceof(Request)
+            expect(req).toBeInstanceOf(Request)
             expect(body).to.equal('boo!')
             return 'gotcha'
           },
@@ -264,7 +264,7 @@ describe('`reply()` headers', () => {
 
       await got.post('http://example.test/')
 
-      expect(myHeaderFnCalled).to.have.been.called()
+      expect(myHeaderFnCalled.called).to.equal(true)
       scope.done()
     })
 
@@ -282,7 +282,7 @@ describe('`reply()` headers', () => {
 
       await got('http://example.test/')
 
-      expect(myHeaderFnCalled).to.have.been.calledOnce()
+      expect(myHeaderFnCalled.calledOnce).to.equal(true)
       scope.done()
     })
 
@@ -423,7 +423,7 @@ describe('`replyContentLength()`', () => {
 
     const { headers } = await got('http://example.test/')
 
-    expect(headers['content-length']).to.be.undefined()
+    expect(headers['content-length']).to.equal(undefined)
     scope.done()
   })
 })

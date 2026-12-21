@@ -1,5 +1,5 @@
 import http from 'node:http'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import sinon from 'sinon'
 import assertRejects from 'assert-rejects'
@@ -11,14 +11,14 @@ describe('Nock lifecycle functions', () => {
   describe('`activate()`', () => {
     it('double activation throws exception', () => {
       nock.restore()
-      expect(nock.isActive()).to.be.false()
+      expect(nock.isActive()).to.equal(false)
 
       nock.activate()
-      expect(nock.isActive()).to.be.true()
+      expect(nock.isActive()).to.equal(true)
 
       expect(() => nock.activate()).to.throw(Error, 'Nock already active')
 
-      expect(nock.isActive()).to.be.true()
+      expect(nock.isActive()).to.equal(true)
     })
 
     it('(re-)activate after restore', async () => {
@@ -38,20 +38,20 @@ describe('Nock lifecycle functions', () => {
       const scope = nock(origin).get('/').reply(304, 'served from our mock')
 
       nock.restore()
-      expect(nock.isActive()).to.be.false()
+      expect(nock.isActive()).to.equal(false)
 
       expect(await got(origin)).to.include({ statusCode: 200 })
 
-      expect(scope.isDone()).to.be.false()
+      expect(scope.isDone()).to.equal(false)
 
       nock.activate()
-      expect(nock.isActive()).to.be.true()
+      expect(nock.isActive()).to.equal(true)
 
       expect(await got(origin)).to.include({ statusCode: 304 })
 
-      expect(scope.isDone()).to.be.true()
+      expect(scope.isDone()).to.equal(true)
 
-      expect(onResponse).to.have.been.calledOnce()
+      expect(onResponse.calledOnce).to.equal(true)
     })
   })
 
@@ -85,8 +85,8 @@ describe('Nock lifecycle functions', () => {
 
       nock.cleanAll()
 
-      expect(scope1.pendingMocks()).to.be.empty()
-      expect(scope2.pendingMocks()).to.be.empty()
+      expect(scope1.pendingMocks()).toHaveLength(0)
+      expect(scope2.pendingMocks()).toHaveLength(0)
     })
 
     it('removes persistent mocks', async () => {
@@ -108,11 +108,11 @@ describe('Nock lifecycle functions', () => {
     it('returns false while a mock is pending, and true after it is consumed', async () => {
       const scope = nock('http://example.test').get('/').reply()
 
-      expect(nock.isDone()).to.be.false()
+      expect(nock.isDone()).to.equal(false)
 
       await got('http://example.test/')
 
-      expect(nock.isDone()).to.be.true()
+      expect(nock.isDone()).to.equal(true)
 
       scope.done()
     })
@@ -126,7 +126,7 @@ describe('Nock lifecycle functions', () => {
 
       await got('http://example.test/')
 
-      expect(nock.pendingMocks()).to.be.empty()
+      expect(nock.pendingMocks()).toHaveLength(0)
     })
   })
 
@@ -140,7 +140,7 @@ describe('Nock lifecycle functions', () => {
       nock('http://example.test').get('/').reply()
 
       await got('http://example.test/')
-      expect(nock.activeMocks()).to.be.empty()
+      expect(nock.activeMocks()).toHaveLength(0)
     })
 
     it("activeMocks doesn't return duplicate mocks", () => {
@@ -196,7 +196,7 @@ describe('Nock lifecycle functions', () => {
       })
 
       setTimeout(() => {
-        expect(onResponseEnd).not.to.have.been.called()
+        expect(onResponseEnd.called).to.equal(false)
         done()
       }, 200)
       setImmediate(nock.abortPendingRequests)

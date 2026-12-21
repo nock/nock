@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 import { startHttpServer } from '../servers/index.js'
@@ -192,11 +192,11 @@ describe('`passthrough()`', () => {
 
     const scope = nock(origin).get('/').passthrough()
 
-    expect(scope.isDone()).to.be.false()
+    expect(scope.isDone()).to.equal(false)
 
     await got(origin)
 
-    expect(scope.isDone()).to.be.true()
+    expect(scope.isDone()).to.equal(true)
   })
 
   it('`scope.done()` throws when passthrough is not consumed', () => {
@@ -222,7 +222,7 @@ describe('`passthrough()`', () => {
   it('optional passthrough does not appear in `pendingMocks()`', () => {
     nock('http://example.test').get('/maybe').optionally().passthrough()
 
-    expect(nock.pendingMocks()).to.be.empty()
+    expect(nock.pendingMocks()).toHaveLength(0)
   })
 
   it('passthrough works with `disableNetConnect()`', async () => {

@@ -3,7 +3,7 @@ import https from 'node:https'
 import { URLSearchParams } from 'node:url'
 import zlib from 'node:zlib'
 import sinon from 'sinon'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 
 import got from './got_client.js'
@@ -21,7 +21,7 @@ describe('Recorder', () => {
     if (leaks.length === 1 && leaks[0] === '_key') {
       leaks = []
     }
-    expect(leaks).to.be.empty()
+    expect(leaks).toHaveLength(0)
   })
 
   it('when request port is different, use the alternate port', async () => {
@@ -43,15 +43,15 @@ describe('Recorder', () => {
   it('recording turns off nock interception (backward compatibility behavior)', () => {
     //  We ensure that there are no overrides.
     nock.restore()
-    expect(nock.isActive()).to.be.false()
+    expect(nock.isActive()).to.equal(false)
     //  We active the nock overriding - as it's done by merely loading nock.
     nock.activate()
-    expect(nock.isActive()).to.be.true()
+    expect(nock.isActive()).to.equal(true)
     //  We start recording.
     nock.recorder.rec()
     //  Nothing happens (nothing has been thrown) - which was the original behavior -
     //  and mocking has been deactivated.
-    expect(nock.isActive()).to.be.false()
+    expect(nock.isActive()).to.equal(false)
   })
 
   it('records', async () => {
@@ -59,7 +59,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin, port } = await servers.startHttpServer(
       (request, response) => {
@@ -73,19 +73,19 @@ describe('Recorder', () => {
 
     await got.post(origin)
 
-    expect(gotRequest).to.have.been.calledOnce()
+    expect(gotRequest.calledOnce).to.equal(true)
 
     nock.restore()
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0]).to.be.a('string')
+    expect(typeof recorded[0]).to.equal('string')
     // TODO: Use chai-string?
     expect(
       recorded[0].startsWith(
         `\nnock('http://localhost:${port}', {"encodedQueryParams":true})\n  .post('/')`,
       ),
-    ).to.be.true()
+    ).to.equal(true)
   })
 
   it('records parallel requests', async () => {
@@ -93,7 +93,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin } = await servers.startHttpServer((request, response) => {
       gotRequest()
@@ -105,7 +105,7 @@ describe('Recorder', () => {
 
     await Promise.all([got.post(origin), got.post(origin)])
 
-    expect(gotRequest).to.have.been.calledTwice()
+    expect(gotRequest.calledTwice).to.equal(true)
 
     nock.restore()
 
@@ -118,7 +118,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin } = await servers.startHttpServer((request, response) => {
       gotRequest()
@@ -134,7 +134,7 @@ describe('Recorder', () => {
     const requestBody = '0123455'
     await got.post(origin, { body: requestBody })
 
-    expect(gotRequest).to.have.been.calledOnce()
+    expect(gotRequest.calledOnce).to.equal(true)
     nock.restore()
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
@@ -151,7 +151,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin } = await servers.startHttpServer((request, response) => {
       gotRequest()
@@ -166,21 +166,21 @@ describe('Recorder', () => {
 
     await got.post(origin)
 
-    expect(gotRequest).to.have.been.calledOnce()
-    expect(loggingFn).to.have.been.calledOnce()
+    expect(gotRequest.calledOnce).to.equal(true)
+    expect(loggingFn.calledOnce).to.equal(true)
     expect(
       loggingFn
         .getCall(0)
         .args[0].startsWith(
           '\n<<<<<<-- cut here -->>>>>>\n{\n  "scope": "http://localhost:',
         ),
-    ).to.be.true()
+    ).to.equal(true)
   })
 
   it('records objects and correctly stores JSON object in body', async () => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin } = await servers.startHttpServer()
 
@@ -289,7 +289,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -321,7 +321,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -330,7 +330,7 @@ describe('Recorder', () => {
 
     const response1 = await got(origin)
     expect(response1.body).to.equal(responseBody)
-    expect(response1.headers).to.be.ok()
+    expect(response1.headers).toBeTruthy()
 
     nock.restore()
     const recorded = nock.recorder.play()
@@ -350,7 +350,7 @@ describe('Recorder', () => {
     const response2 = await got(origin)
     expect(response2.body).to.equal(responseBody)
     nocks.forEach(nock => nock.done())
-    expect(onFilteringRequestBody).to.have.been.calledOnce()
+    expect(onFilteringRequestBody.calledOnce).to.equal(true)
   })
 
   // https://github.com/nock/nock/issues/29
@@ -359,7 +359,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec(true)
@@ -372,7 +372,7 @@ describe('Recorder', () => {
 
       req.on('response', res => {
         res.once('end', () => {
-          expect(serverFinished).to.have.been.calledOnce()
+          expect(serverFinished.calledOnce).to.equal(true)
           done()
         })
         res.resume()
@@ -432,14 +432,15 @@ describe('Recorder', () => {
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0]).to.be.an('object')
-    expect(recorded[0].body).to.be.an('object').and.deep.equal(payload)
+    expect(typeof recorded[0]).to.equal('object')
+    expect(typeof recorded[0].body).to.equal('object')
+    expect(recorded[0].body).to.deep.equal(payload)
   })
 
   it('records nonstandard ports', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const requestBody = 'ABCDEF'
     const responseBody = '012345'
@@ -455,7 +456,7 @@ describe('Recorder', () => {
       })
 
       // Confidence check that we have a non-standard port.
-      expect(port).to.be.greaterThan(8000)
+      expect(port).toBeGreaterThan(8000)
       const req = http.request(
         {
           host: 'localhost',
@@ -469,7 +470,8 @@ describe('Recorder', () => {
             nock.restore()
             const recorded = nock.recorder.play()
             expect(recorded).to.have.lengthOf(1)
-            expect(recorded[0]).to.be.an('object').and.include({
+            expect(typeof recorded[0]).to.equal('object')
+            expect(recorded[0]).to.include({
               scope: origin,
               method: 'POST',
               body: requestBody,
@@ -490,7 +492,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec({ dont_print: true })
@@ -503,7 +505,7 @@ describe('Recorder', () => {
           method: 'GET',
         },
         res => {
-          expect(onEnd).to.have.been.calledOnce()
+          expect(onEnd.calledOnce).to.equal(true)
           expect(res.statusCode).to.equal(200)
           res.on('end', () => {
             done()
@@ -545,7 +547,7 @@ describe('Recorder', () => {
           method: 'POST',
         },
         res => {
-          expect(onEnd).to.have.been.calledOnce()
+          expect(onEnd.calledOnce).to.equal(true)
           expect(res.statusCode).to.equal(200)
 
           res.on('end', () => {
@@ -563,7 +565,7 @@ describe('Recorder', () => {
   it('`rec()` throws when reinvoked with already recorder requests', () => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec()
     expect(() => nock.recorder.rec()).to.throw(
@@ -583,7 +585,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -606,7 +608,8 @@ describe('Recorder', () => {
               nock.restore()
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0]).to.be.an('object').and.to.include({
+              expect(typeof recorded[0]).to.equal('object')
+              expect(recorded[0]).to.include({
                 scope: origin,
                 method: 'POST',
                 body: requestBody,
@@ -624,7 +627,7 @@ describe('Recorder', () => {
   it('records request headers correctly as an object', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec({
@@ -648,17 +651,16 @@ describe('Recorder', () => {
               nock.restore()
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0])
-                .to.be.an('object')
-                .and.deep.include({
-                  reqheaders: {
-                    connection: 'keep-alive',
-                    host: `localhost:${port}`,
-                    authorization: `Basic ${Buffer.from('foo:bar').toString(
-                      'base64',
-                    )}`,
-                  },
-                })
+              expect(typeof recorded[0]).to.equal('object')
+              expect(recorded[0]).to.deep.include({
+                reqheaders: {
+                  connection: 'keep-alive',
+                  host: `localhost:${port}`,
+                  authorization: `Basic ${Buffer.from('foo:bar').toString(
+                    'base64',
+                  )}`,
+                },
+              })
               done()
             })
           },
@@ -672,7 +674,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const { origin } = await servers.startHttpServer((request, response) => {
       gotRequest()
@@ -686,15 +688,14 @@ describe('Recorder', () => {
     })
 
     await got.post(origin, { headers: { 'X-Foo': 'bar' } })
-    expect(gotRequest).to.have.been.calledOnce()
+    expect(gotRequest.calledOnce).to.equal(true)
 
     nock.restore()
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0])
-      .to.be.a('string')
-      .and.include('  .matchHeader("x-foo", "bar")')
+    expect(typeof recorded[0]).to.equal('string')
+    expect(recorded[0]).to.include('  .matchHeader("x-foo", "bar")')
   })
 
   it('records and replays gzipped nocks correctly', async () => {
@@ -702,7 +703,7 @@ describe('Recorder', () => {
 
     const { origin } = await servers.startHttpServer((request, response) => {
       zlib.gzip(exampleText, (err, result) => {
-        expect(err).to.be.null()
+        expect(err).to.equal(null)
         response.writeHead(200, { 'content-encoding': 'gzip' })
         response.end(result)
       })
@@ -710,7 +711,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -753,7 +754,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -787,7 +788,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer(requestListener).then(({ port }) => {
       nock.recorder.rec({
@@ -831,7 +832,7 @@ describe('Recorder', () => {
   it("doesn't record request headers by default", done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec({
@@ -854,8 +855,8 @@ describe('Recorder', () => {
               nock.restore()
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0]).to.be.an('object')
-              expect(recorded[0].reqheaders).to.be.undefined()
+              expect(typeof recorded[0]).to.equal('object')
+              expect(recorded[0].reqheaders).to.equal(undefined)
               done()
             })
           },
@@ -868,7 +869,7 @@ describe('Recorder', () => {
     // This also tests that use_separator is on by default.
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       const loggingFn = sinon.spy()
@@ -889,8 +890,8 @@ describe('Recorder', () => {
               nock.restore()
 
               nock.recorder.play()
-              expect(loggingFn).to.have.been.calledOnce()
-              expect(loggingFn.getCall(0).args[0]).to.be.a('string')
+              expect(loggingFn.calledOnce).to.equal(true)
+              expect(typeof loggingFn.getCall(0).args[0]).to.equal('string')
               done()
             })
           },
@@ -902,7 +903,7 @@ describe('Recorder', () => {
   it('use_separator:false is respected', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       const loggingFn = sinon.spy()
@@ -926,10 +927,10 @@ describe('Recorder', () => {
             res.once('end', () => {
               nock.restore()
               nock.recorder.play()
-              expect(loggingFn).to.have.been.calledOnce()
+              expect(loggingFn.calledOnce).to.equal(true)
               // This is still an object, because the "cut here" strings have not
               // been appended.
-              expect(loggingFn.getCall(0).args[0]).to.be.an('object')
+              expect(typeof loggingFn.getCall(0).args[0]).to.equal('object')
               done()
             })
           },
@@ -941,7 +942,7 @@ describe('Recorder', () => {
   it('records request headers except user-agent if enable_reqheaders_recording is set to true', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec({
@@ -965,9 +966,9 @@ describe('Recorder', () => {
               nock.restore()
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0]).to.be.an('object')
-              expect(recorded[0].reqheaders).to.be.an('object')
-              expect(recorded[0].reqheaders['user-agent']).to.be.undefined()
+              expect(typeof recorded[0]).to.equal('object')
+              expect(typeof recorded[0].reqheaders).to.equal('object')
+              expect(recorded[0].reqheaders['user-agent']).to.equal(undefined)
               done()
             })
           },
@@ -981,7 +982,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -1003,7 +1004,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       dont_print: true,
@@ -1024,7 +1025,7 @@ describe('Recorder', () => {
   it('works with clients listening for readable', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     const requestBody = 'ABCDEF'
     const responseBody = '012345'
@@ -1063,7 +1064,8 @@ describe('Recorder', () => {
 
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0]).to.be.an('object').and.include({
+              expect(typeof recorded[0]).to.equal('object')
+              expect(recorded[0]).to.include({
                 scope: origin,
                 method: 'POST',
                 body: requestBody,
@@ -1083,7 +1085,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec(true)
 
@@ -1093,9 +1095,8 @@ describe('Recorder', () => {
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0])
-      .to.be.a('string')
-      .and.include(`.query({"param1":"1","param2":"2"})`)
+    expect(typeof recorded[0]).to.equal('string')
+    expect(recorded[0]).to.include(`.query({"param1":"1","param2":"2"})`)
   })
 
   it('outputs query string arrays correctly', async () => {
@@ -1103,7 +1104,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec(true)
 
@@ -1116,15 +1117,14 @@ describe('Recorder', () => {
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0])
-      .to.be.a('string')
-      .and.include(`.query({"foo":["bar","baz"]})`)
+    expect(typeof recorded[0]).to.equal('string')
+    expect(recorded[0]).to.include(`.query({"foo":["bar","baz"]})`)
   })
 
   it('removes query params from the path and puts them in query()', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     servers.startHttpServer().then(({ port }) => {
       nock.recorder.rec(true)
@@ -1141,10 +1141,11 @@ describe('Recorder', () => {
             res.once('end', () => {
               const recorded = nock.recorder.play()
               expect(recorded).to.have.lengthOf(1)
-              expect(recorded[0])
-                .to.be.a('string')
-                .and.include(`nock('http://localhost:${port}',`)
-                .and.include(`.query({"param1":"1","param2":"2"})`)
+              expect(typeof recorded[0]).to.equal('string')
+              expect(recorded[0]).to.include(`nock('http://localhost:${port}',`)
+              expect(recorded[0]).to.include(
+                `.query({"param1":"1","param2":"2"})`,
+              )
               done()
             })
           },
@@ -1159,7 +1160,7 @@ describe('Recorder', () => {
 
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec(true)
 
@@ -1167,9 +1168,8 @@ describe('Recorder', () => {
 
     const recorded = nock.recorder.play()
     expect(recorded).to.have.lengthOf(1)
-    expect(recorded[0])
-      .to.be.a('string')
-      .and.include(`.get('/foo\\'bar\\'baz')`)
+    expect(typeof recorded[0]).to.equal('string')
+    expect(recorded[0]).to.include(`.get('/foo\\'bar\\'baz')`)
   })
 
   it('respects http.request() consumers', done => {
@@ -1219,7 +1219,7 @@ describe('Recorder', () => {
   it('records and replays binary response correctly', done => {
     nock.restore()
     nock.recorder.clear()
-    expect(nock.recorder.play()).to.be.empty()
+    expect(nock.recorder.play()).toHaveLength(0)
 
     nock.recorder.rec({
       output_objects: true,
@@ -1267,7 +1267,7 @@ describe('Recorder', () => {
 
           server.close(error => {
             server = undefined
-            expect(error).to.be.undefined()
+            expect(error).to.equal(undefined)
 
             nock.restore()
             nock.activate()

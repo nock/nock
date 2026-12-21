@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import FormData from 'form-data'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -80,7 +80,7 @@ describe('`matchBody()`', () => {
     })
 
     expect(statusCode).to.equal(202)
-    expect(scope1.isDone()).to.be.false()
+    expect(scope1.isDone()).to.equal(false)
     scope2.done()
   })
 

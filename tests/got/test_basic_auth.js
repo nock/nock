@@ -1,14 +1,13 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import nock from '../../index.ts'
 import got from './got_client.js'
 
 describe('basic auth with username and password', () => {
-  beforeEach(done => {
+  beforeEach(() => {
     nock('http://example.test')
       .get('/test')
       .basicAuth({ user: 'foo', pass: 'bar' })
       .reply(200, 'Here is the content')
-    done()
   })
 
   it('succeeds when it matches', async () => {
@@ -30,12 +29,11 @@ describe('basic auth with username and password', () => {
 })
 
 describe('basic auth with username only', () => {
-  beforeEach(done => {
+  beforeEach(() => {
     nock('http://example.test')
       .get('/test')
       .basicAuth({ user: 'foo' })
       .reply(200, 'Here is the content')
-    done()
   })
 
   it('succeeds when it matches', async () => {

@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import url from 'node:url'
 import nock from '../../index.ts'
@@ -58,7 +58,7 @@ describe('`query()`', () => {
       )
 
       expect(body).to.equal('complete')
-      expect(truncated.isDone()).to.be.false()
+      expect(truncated.isDone()).to.equal(false)
       complete.done()
     })
 
@@ -141,7 +141,7 @@ describe('`query()`', () => {
       expect(statusCode).to.equal(200)
       expect(body).to.equal('scope2')
       scope2.done()
-      expect(scope1.isDone()).to.be.false()
+      expect(scope1.isDone()).to.equal(false)
     })
 
     it('matches a query string using regexp', async () => {
@@ -359,10 +359,12 @@ describe('`query()`', () => {
       )
 
       expect(statusCode).to.equal(200)
-      expect(queryFn).to.have.been.calledOnceWithExactly({
-        'key?part': 'value?part',
-        other: 'ok',
-      })
+      expect(
+        queryFn.calledOnceWithExactly({
+          'key?part': 'value?part',
+          other: 'ok',
+        }),
+      ).to.equal(true)
       scope.done()
     })
 
@@ -373,11 +375,13 @@ describe('`query()`', () => {
       const { statusCode } = await got('http://example.test/?foo=bar&a=1&b=2')
       expect(statusCode).to.equal(200)
 
-      expect(queryFn).to.have.been.calledOnceWithExactly({
-        foo: 'bar',
-        a: '1',
-        b: '2',
-      })
+      expect(
+        queryFn.calledOnceWithExactly({
+          foo: 'bar',
+          a: '1',
+          b: '2',
+        }),
+      ).to.equal(true)
 
       scope.done()
     })

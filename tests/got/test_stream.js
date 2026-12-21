@@ -3,7 +3,7 @@ import http from 'node:http'
 import path from 'node:path'
 import stream from 'node:stream'
 import util from 'node:util'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import sinon from 'sinon'
 import nock from '../../index.ts'
 import got from './got_client.js'
@@ -56,7 +56,7 @@ it('pause response after data', done => {
     res.once('data', () => res.pause())
 
     res.on('end', () => {
-      expect(didTimeout).to.have.been.calledOnce()
+      expect(didTimeout.calledOnce).to.equal(true)
       scope.done()
       done()
     })
@@ -88,8 +88,8 @@ it("response has 'complete' property and it's true after end", done => {
     res.on('data', onData)
 
     res.on('end', () => {
-      expect(onData).to.have.been.called()
-      expect(res.complete).to.be.true()
+      expect(onData.called).to.equal(true)
+      expect(res.complete).to.equal(true)
       scope.done()
       done()
     })
@@ -142,7 +142,7 @@ it('response pipe', done => {
 
       dest.on('end', () => {
         scope.done()
-        expect(onPipeEvent).to.have.been.calledOnce()
+        expect(onPipeEvent.calledOnce).to.equal(true)
         expect(dest.buffer.toString()).to.equal('nobody')
         done()
       })

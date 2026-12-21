@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import stringify from '../lib/stringify.ts'
 
 describe('stringify', () => {

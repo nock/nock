@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { spawn } from 'node:child_process'
-import { expect } from 'chai'
+import { expect } from 'vitest'
 
 describe('Logging using the `debug` package', () => {
   it.skip('match debugging works', async () => {
@@ -68,7 +68,7 @@ describe('Logging using the `debug` package', () => {
     child.stderr.on('end', () => {
       const lines = extractLines(chunks)
       try {
-        expect(lines.length).to.be.equal(assertions.length)
+        expect(lines.length).to.equal(assertions.length)
         for (let i = 1; i < lines.length; i++) {
           expect(lines[i], `${i}: ${lines[i]}`).to.match(assertions[i])
         }

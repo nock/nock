@@ -1,4 +1,4 @@
-import { expect } from 'chai'
+import { expect } from 'vitest'
 import http from 'node:http'
 import sinon from 'sinon'
 import nock from '../../index.ts'
@@ -258,8 +258,8 @@ describe('allowUnmocked option', () => {
 
     return new Promise(resolve => {
       req.on('response', () => {
-        expect(finishSpy).to.have.been.calledOnce()
-        expect(scope.isDone()).to.be.false()
+        expect(finishSpy.calledOnce).to.equal(true)
+        expect(scope.isDone()).to.equal(false)
         resolve()
       })
       req.write('bar') // a mismatched body causes a late unmocked request
