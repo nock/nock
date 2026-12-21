@@ -19,8 +19,8 @@ describe('asynchronous `reply()` function', () => {
         responseType: 'buffer',
       })
 
-      expect(body).toBeInstanceOf(Buffer)
-      expect(body.toString('utf8')).to.equal('Hello World!')
+      expect(body).toBeInstanceOf(Uint8Array)
+      expect(Buffer.from(body).toString('utf8')).to.equal('Hello World!')
       scope.done()
     })
 
@@ -69,6 +69,7 @@ describe('asynchronous `reply()` function', () => {
 
       const { statusCode, body } = await got('http://example.test/yo', {
         headers: {
+          'accept-encoding': 'gzip, deflate, br',
           'x-my-header': 'some-value',
           'x-my-other-header': 'some-other-value',
         },

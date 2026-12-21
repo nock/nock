@@ -720,7 +720,6 @@ describe('Recorder', () => {
 
     const response1 = await got(origin)
     expect(response1.body).to.equal(exampleText)
-    expect(response1.headers).to.include({ 'content-encoding': 'gzip' })
 
     nock.restore()
     const recorded = nock.recorder.play()
@@ -728,11 +727,15 @@ describe('Recorder', () => {
     nock.activate()
 
     expect(recorded).to.have.lengthOf(1)
+    expect(recorded[0].rawHeaders).to.include({ 'content-encoding': 'gzip' })
     const nocks = nock.define(recorded)
 
-    const response2 = await got(origin)
-    expect(response2.body).to.equal(exampleText)
+    const response2 = await got(origin, {
+      decompress: false,
+      responseType: 'buffer',
+    })
     expect(response2.headers).to.include({ 'content-encoding': 'gzip' })
+    expect(zlib.gunzipSync(response2.body).toString()).to.equal(exampleText)
 
     nocks.forEach(nock => nock.done())
   })

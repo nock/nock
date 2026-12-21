@@ -10,6 +10,7 @@
 
 import http from 'node:http'
 import https from 'node:https'
+import { PassThrough } from 'node:stream'
 import { URL } from 'node:url'
 import { expect } from 'vitest'
 import sinon from 'sinon'
@@ -829,7 +830,8 @@ describe('Request Overrider', () => {
 
     const options = {
       prefixUrl,
-      body: formData,
+      body: formData.pipe(new PassThrough()),
+      headers: formData.getHeaders(),
     }
 
     const { body: response } = await got.post(bufferEndpoint, options)

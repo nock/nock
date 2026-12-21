@@ -121,8 +121,7 @@ describe('`reply()` body', () => {
 
   it('does not modify the object used for response', async () => {
     const patchBody = { number: 1234 }
-    const form = new FormData()
-    form.append('number', 1234)
+    const form = { number: 1234 }
 
     const scope = nock('http://example.test')
       .patch('/', patchBody)

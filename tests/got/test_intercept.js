@@ -130,8 +130,8 @@ describe('Intercept', () => {
     })
 
     expect(statusCode).to.equal(201)
-    expect(body).toBeInstanceOf(Buffer)
-    expect(body.toString('utf8')).to.equal('OK!')
+    expect(body).toBeInstanceOf(Uint8Array)
+    expect(Buffer.from(body).toString('utf8')).to.equal('OK!')
     scope.done()
   })
 
@@ -143,7 +143,7 @@ describe('Intercept', () => {
     })
 
     expect(statusCode).to.equal(200)
-    expect(body).toBeInstanceOf(Buffer)
+    expect(body).toBeInstanceOf(Uint8Array)
     expect(body).to.have.lengthOf(0)
     scope.done()
   })
