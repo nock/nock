@@ -49,7 +49,7 @@
     "semantic-release": "^26.0.1",
     "sinon": "^17.0.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.58.2",
+    "typescript-eslint": "^8.77.0",
     "undici": "^7.29.1",
     "vitest": "5.1.2"
   },
